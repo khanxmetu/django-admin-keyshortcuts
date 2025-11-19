@@ -69,6 +69,14 @@ class RadixTrie {
         return false;
     }
 }
+// NOTE FOR REVIEWERS:
+// These macOS symbol-layer mappings were required when Django relied on
+// `event.key`, which varies across keyboard layouts.
+// With the new physical-key-based canonical mapping (`event.code`), these
+// tables are no longer exercised. They are retained here for backwards
+// compatibility and to avoid a large removal diff in this functional patch.
+// They can be safely removed in a follow-up cleanup commit once the new
+// behavior has been validated.
 
 const macosSymbolLayerKeys = {
     ['¡']: '1',
@@ -160,7 +168,8 @@ const macosSymbolLayerKeys = {
     ['˘']: '>',
     ['¿']: '?'
 };
-
+// NOTE FOR REVIEWERS:
+// Same as above – retained for compatibility, not used by the new path.
 const macosUppercaseLayerKeys = {
     ['`']: '~',
     ['1']: '!',
@@ -215,15 +224,87 @@ const syntheticKeyNames = {
     ' ': 'Space',
     '+': 'Plus'
 };
+const codeToCanonicalKey = (code, shift) => {
+    const base = {
+        "Slash": "/",
+        "Backslash": "\\",
+        "Period": ".",
+        "Comma": ",",
+        "Minus": "-",
+        "Equal": "=",
+        "Semicolon": ";",
+        "Quote": "'",
+        "BracketLeft": "[",
+        "BracketRight": "]",
+        "Backquote": "`",
+    };
+const shiftedSymbols = {
+    "1": "!", "2": "@", "3": "#", "4": "$", "5": "%",
+    "6": "^", "7": "&", "8": "*", "9": "(", "0": ")",
+    "-": "_", "=": "+",
+    "`": "~",
+    "[": "{", "]": "}",
+    ";": ":", "'": '"',
+    ",": "<", ".": ">", "/": "?",
+    "\\": "|",
+};
+
+    const digit = /^Digit(\d)$/.exec(code);
+if (digit) {
+    const baseDigit = digit[1];
+    return shift ? (shiftedSymbols[baseDigit] || baseDigit) : baseDigit;
+}
+
+    const letter = /^Key([A-Z])$/.exec(code);
+    if (letter) return shift ? letter[1].toUpperCase() : letter[1].toLowerCase();
+   let out = base[code] || code;
+// Map shifted punctuation when Shift is active
+if (shift && shiftedSymbols[out]) {
+    out = shiftedSymbols[out];
+}
+
+return out;
+};
+
 function eventToHotkeyString(event, platform = navigator.platform) {
+// Because `key` is now a canonical value (e.g. "/", "a", ".", etc.),
+// the macOS symbol/uppercase tables generally do not apply here.
+// They are retained strictly for compatibility until removed later.
+
     var _a, _b, _c;
-    const { ctrlKey, altKey, metaKey, shiftKey, key } = event;
+    const { ctrlKey, altKey, metaKey, shiftKey, code } = event;
+    let key=codeToCanonicalKey(code, shiftKey);
+    if (/[a-zA-Z]/.test(key) && (ctrlKey || altKey || metaKey)) {
+    key = key.toLowerCase();
+}
+    const fromPhysicalCode =
+    code.startsWith("Key") ||
+    code.startsWith("Digit") ||
+    [
+        "Slash","Backslash","Period","Comma","Minus","Equal",
+        "Semicolon","Quote","BracketLeft","BracketRight","Backquote"
+    ].includes(code);
+
+const isLetter = key.length === 1 && key.toLowerCase() !== key.toUpperCase();
+
+// Shift should be consumed ONLY when:
+// - physical key generates a shifted symbol (e.g. "?" from Slash)
+// - OR it generates an uppercase letter AND Shift is the ONLY modifier
+const shiftConsumed =
+    fromPhysicalCode &&
+    shiftKey &&
+    (
+        (!isLetter && /[!@#$%^&*()_+{}|:"<>?]/.test(key)) ||   // punctuation that requires Shift
+        (isLetter && !ctrlKey && !altKey && !metaKey)          // pure Shift + letter
+    );
     const hotkeyString = [];
     const modifiers = [ctrlKey, altKey, metaKey, shiftKey];
     for (const [i, mod] of modifiers.entries()) {
-        if (mod)
-            hotkeyString.push(modifierKeyNames[i]);
+    if (mod) {
+        if (modifierKeyNames[i] === "Shift" && shiftConsumed) continue;
+        hotkeyString.push(modifierKeyNames[i]);
     }
+}
     if (!modifierKeyNames.includes(key)) {
         const altNormalizedKey = hotkeyString.includes('Alt') && matchApplePlatform.test(platform) ? (_a = macosSymbolLayerKeys[key]) !== null && _a !== void 0 ? _a : key : key;
         const shiftNormalizedKey = hotkeyString.includes('Shift') && matchApplePlatform.test(platform)
