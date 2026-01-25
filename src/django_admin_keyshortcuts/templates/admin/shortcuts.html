@@ -2,24 +2,43 @@
 {% get_shortcuts as shortcuts %}
 
 {% block shortcut_buttons %}
-  <button id="open-shortcuts" data-hotkey="{{ shortcuts.global.show_dialog.1 }}">
+  <button id="open-shortcuts" 
+          data-hotkey="{{ shortcuts.global.show_dialog.1 }}"
+          aria-label="{% translate 'Show keyboard shortcuts help dialog' %}"
+          title="{% translate 'Show keyboard shortcuts' %} ({{ shortcuts.global.show_dialog.1 }})">
     <kbd>?</kbd>
   </button>
-  <a id="admin_index_link" href="{% url 'admin:index' %}" data-hotkey="{{ shortcuts.global.go_to_index.1 }}" hidden></a>
+  <a id="admin_index_link" 
+     href="{% url 'admin:index' %}" 
+     data-hotkey="{{ shortcuts.global.go_to_index.1 }}" 
+     aria-label="{% translate 'Go to site index' %}"
+     hidden></a>
 {% endblock %}
 
-<dialog class="keyboard-shortcuts" id="shortcuts-dialog">
+<dialog class="keyboard-shortcuts" 
+        id="shortcuts-dialog"
+        aria-labelledby="shortcuts-dialog-title"
+        aria-describedby="shortcuts-dialog-description">
   <div class="dialog-heading">
-    <h2>{% translate "Keyboard shortcuts" %}</h2>
+    <h2 id="shortcuts-dialog-title">{% translate "Keyboard shortcuts" %}</h2>
     <form method="dialog">
-      <button aria-label="{% translate 'Close' %}">&#10006;</button>
+      <button aria-label="{% translate 'Close' %}" 
+              title="{% translate 'Close dialog' %} (Esc)">&#10006;</button>
     </form>
   </div>
-  <label for="toggle-shortcuts">{% translate "Use keyboard shortcuts" %}</label>
-  <input type="checkbox" id="toggle-shortcuts">
+  <p id="shortcuts-dialog-description" class="visually-hidden">
+    {% translate "This dialog shows available keyboard shortcuts for the Django admin interface. You can enable or disable shortcuts using the checkbox below." %}
+  </p>
+  <div class="shortcuts-toggle-container">
+    <input type="checkbox" 
+           id="toggle-shortcuts"
+           role="switch"
+           aria-checked="true">
+    <label for="toggle-shortcuts">{% translate "Use keyboard shortcuts" %}</label>
+  </div>
   {% block global_shortcuts %}
-    <section>
-      <h3>{% translate "Global" %}</h3>
+    <section aria-labelledby="shortcuts-global-heading">
+      <h3 id="shortcuts-global-heading">{% translate "Global" %}</h3>
       <dl>
         {% for shortcut in shortcuts.global.values %}
           <dt class="shortcut-description">{{ shortcut.0 }}</dt>

@@ -1,3 +1,19 @@
+/* Keyboard shortcuts dialog styles */
+
+/* Visually hidden class for screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Keyboard key styling */
 #open-shortcuts kbd, .keyboard-shortcuts kbd {
   background-color: var(--body-bg);
   border-radius: 3px;
@@ -13,6 +29,22 @@
   white-space: nowrap;
 }
 
+/* Open shortcuts button */
+#open-shortcuts {
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+}
+
+#open-shortcuts:hover {
+  opacity: 0.8;
+}
+
+#open-shortcuts:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Dialog container */
 .keyboard-shortcuts {
   background-color: var(--darkened-bg);
   color: var(--body-fg);
@@ -20,25 +52,24 @@
   padding: 1em;
   height: 50vh;
   width: 40vw;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
 }
 
+/* Dialog heading */
 .keyboard-shortcuts .dialog-heading {
   align-items: center;
   display: flex;
   justify-content: space-between;
+  margin-bottom: 1em;
 }
 
 .keyboard-shortcuts .dialog-heading h2 {
   margin: 0;
 }
 
-.keyboard-shortcuts h3 {
-  background: var(--header-bg);
-  color: var(--header-color);
-  margin: 0;
-  padding: 0.5em 1em;
-}
-
+/* Close button */
 .keyboard-shortcuts button {
   background: inherit;
   cursor: pointer;
@@ -47,8 +78,48 @@
   padding: 0;
   width: 30px;
   height: 30px;
+  transition: transform 0.2s ease;
 }
 
+.keyboard-shortcuts button:hover {
+  transform: scale(1.1);
+}
+
+.keyboard-shortcuts button:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Section headings */
+.keyboard-shortcuts h3 {
+  background: var(--header-bg);
+  color: var(--header-color);
+  margin: 0;
+  padding: 0.5em 1em;
+}
+
+/* Shortcuts toggle container */
+.shortcuts-toggle-container {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 1em;
+  padding: 0.5em;
+  background-color: var(--darkened-bg);
+  border-radius: 4px;
+}
+
+#toggle-shortcuts {
+  margin: 0;
+  cursor: pointer;
+}
+
+.shortcuts-toggle-container label {
+  cursor: pointer;
+  user-select: none;
+}
+
+/* Shortcuts list */
 .keyboard-shortcuts dl {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -70,10 +141,30 @@ dt.shortcut-description {
   font-weight: normal; /* Revert bold styling from base.css for dt */
 }
 
-#toggle-shortcuts {
-  margin-left: .5em;
-}
-
+/* Disabled state styling */
 #toggle-shortcuts:not(:checked) ~ section {
   opacity: 0.5; /* gray out shortcuts sections when toggle is off */
+}
+
+/* Focus styles for better keyboard navigation */
+.keyboard-shortcuts section:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+  .keyboard-shortcuts {
+    width: 90vw;
+    height: 70vh;
+  }
+  
+  .keyboard-shortcuts dl {
+    grid-template-columns: 1fr;
+  }
+  
+  .shortcut-keys {
+    text-align: left;
+    padding-top: 0.5em;
+  }
 }
