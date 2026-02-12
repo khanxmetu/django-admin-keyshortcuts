@@ -43,11 +43,20 @@
         const actionsSelect = document.querySelector("select[name=action]");
         actionsSelect.focus();
     }
+    function openFocusedRow() {
+    if (!currentCheckbox) {
+        return;
+    }
 
-    function bindShortcutActionsToButtons() {
-        document.getElementById("keyshortcut-prev-btn").addEventListener("click", focusPreviousCheckbox);
-        document.getElementById("keyshortcut-next-btn").addEventListener("click", focusNextCheckbox);
-        document.getElementById("keyshortcut-select-btn").addEventListener("click", selectCheckbox);
+    const row = currentCheckbox.closest("tr");
+    if (!row) {
+        return;
+    }
+
+    const link = row.querySelector("th a");
+    if (link) {
+        window.location.href = link.href;
+} } function bindShortcutActionsToButtons() { document.getElementById("keyshortcut-prev-btn").addEventListener("click", focusPreviousCheckbox); document.getElementById("keyshortcut-next-btn").addEventListener("click", focusNextCheckbox); document.getElementById("keyshortcut-select-btn").addEventListener("click", selectCheckbox);
         document.getElementById("keyshortcut-select-actions-btn").addEventListener("click", selectActionsSelect);
     }
 
