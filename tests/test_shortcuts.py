@@ -21,6 +21,7 @@ class ChangeListShortcuts:
     FOCUS_PREV_ROW = "k"
     FOCUS_NEXT_ROW = "j"
     TOGGLE_ROW_SELECTION = "x"
+    OPEN_FOCUSED_ROW = "Enter"
     FOCUS_ACTIONS_DROPDOWN = "a"
     FOCUS_SEARCH = "/"
 
@@ -53,22 +54,30 @@ class AdminKeyboardShorcutsTests(TestCase):
         response = self.client.get(reverse("test_admin_keyboard_shortcuts:index"))
         self.assertContains(
             response,
-            f'<button id="open-shortcuts" data-hotkey="{GlobalShortcuts.SHOW_DIALOG}">',
+            f'<button id="open-shortcuts" data-hotkey="{GlobalShortcuts.SHOW_DIALOG}"',
         )
         self.assertContains(
-            response, '<dialog class="keyboard-shortcuts" id="shortcuts-dialog">'
+            response,
+            '<dialog class="keyboard-shortcuts" id="shortcuts-dialog"'
+            ' aria-labelledby="shortcuts-dialog-title">',
         )
-        self.assertContains(response, '<input type="checkbox" id="toggle-shortcuts">')
+        self.assertContains(
+            response, '<input type="checkbox" id="toggle-shortcuts" role="switch"'
+        )
+        self.assertContains(
+            response,
+            '<span id="shortcuts-status" class="visually-hidden" aria-live="polite">',
+        )
 
     def test_shortcuts_dialog_not_on_login(self):
         self.client.logout()
         response = self.client.get(reverse("test_admin_keyboard_shortcuts:login"))
         self.assertNotContains(
             response,
-            f'<button id="open-shortcuts" data-hotkey="{GlobalShortcuts.SHOW_DIALOG}">',
+            f'<button id="open-shortcuts" data-hotkey="{GlobalShortcuts.SHOW_DIALOG}"',
         )
         self.assertNotContains(
-            response, '<dialog class="keyboard-shortcuts" id="shortcuts-dialog">'
+            response, '<dialog class="keyboard-shortcuts" id="shortcuts-dialog"'
         )
         self.assertNotContains(
             response, '<script src="/static/admin/js/shortcuts.js"></script>'
@@ -96,6 +105,22 @@ class AdminKeyboardShorcutsTests(TestCase):
 
         self.assertEqual(ChangeFormShortcuts.SAVE, "Mod+s")
         self.assertContains(response, "<kbd>⌘</kbd>+<kbd>s</kbd>")
+
+    def test_changelist_has_open_row_button(self):
+        response = self.client.get(
+            reverse("test_admin_keyboard_shortcuts:tests_language_changelist")
+        )
+        self.assertContains(
+            response,
+            f'<button id="keyshortcut-open-row-btn"'
+            f' data-hotkey="{ChangeListShortcuts.OPEN_FOCUSED_ROW}" hidden>',
+        )
+        self.assertContains(
+            response,
+            '<dt class="shortcut-description">Open focused row</dt>'
+            '<dd class="shortcut-keys"><kbd>Enter</kbd></dd>',
+            html=True,
+        )
 
 
 class SeleniumTests(AdminSeleniumTestCase):
