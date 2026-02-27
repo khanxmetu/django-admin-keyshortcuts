@@ -71,7 +71,7 @@ def shortcut_format_kbd(context, keyshortcut):
 
     modifier_labels = get_modifier_key_labels_from_request(context["request"])
 
-    # Split the shortcut sequence by " ", then render each shortcut combo
+    # Split   the shortcut sequence by " ", then render each shortcut combo
     return format_html_join(
         " ",
         "{}",
