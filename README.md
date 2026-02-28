@@ -73,7 +73,8 @@ Example:
   <section>
     <h3>Custom Shortcuts</h3>
     <dl>
-      <dt class="shortcut-description">A Custom Shortcut</dt>
+      
+      <dt class="shortcut-description">a custom shortcut</dt>
       <dd class="shortcut-keys">{% shortcut_format_kbd "Mod+S" %}</dd>
     </dl>
   </section>
