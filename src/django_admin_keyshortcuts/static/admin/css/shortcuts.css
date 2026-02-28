@@ -18,8 +18,8 @@
   color: var(--body-fg);
   min-width: 20em;
   padding: 1em;
-  height: 50vh;
-  width: 40vw;
+  height: 52vh;
+  width: 42vw;
 }
 
 .keyboard-shortcuts .dialog-heading {
@@ -45,8 +45,8 @@
   border: 0;
   font-size: 1.5em;
   padding: 0;
-  width: 30px;
-  height: 30px;
+  width: 35px;
+  height: 35px;
 }
 
 .keyboard-shortcuts dl {
