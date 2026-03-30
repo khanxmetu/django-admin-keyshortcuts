@@ -43,12 +43,28 @@
         const actionsSelect = document.querySelector("select[name=action]");
         actionsSelect.focus();
     }
+    function openSelectedRow() {
+        if (currentCheckbox) {
+            const row = currentCheckbox.closest("tr"); // get row
+            if (row) {
+                const link = row.querySelector("a"); // get link
+                if (link) {
+                    link.click(); // 🔥 open change form
+                }
+            }
+        }
+    }
+
+
+
 
     function bindShortcutActionsToButtons() {
         document.getElementById("keyshortcut-prev-btn").addEventListener("click", focusPreviousCheckbox);
         document.getElementById("keyshortcut-next-btn").addEventListener("click", focusNextCheckbox);
         document.getElementById("keyshortcut-select-btn").addEventListener("click", selectCheckbox);
         document.getElementById("keyshortcut-select-actions-btn").addEventListener("click", selectActionsSelect);
+        document.getElementById("keyshortcut-open-btn")
+            .addEventListener("click", openSelectedRow);
     }
 
     if (document.readyState === "loading") {
@@ -59,4 +75,3 @@
         bindShortcutActionsToButtons();
     }
 }
-
